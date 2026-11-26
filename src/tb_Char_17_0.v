@@ -17,11 +17,18 @@ initial
     clk = 0; rst = 1; load = 0; data = 8'h00;
     #12 rst = 0;
     data = 8'h41; load = 1;
-     
+    
     #10 load = 0;
-    #28 $finish;
-
+    data = "B";
+    #2 if (match !== 1'b0) $display("FAIL at t=%0t: data=%c match=%b, expected 0", $time, data, match);
+                                 // t=24: B ≠ A, so match should be 0
+    data = 8'H41;
+    #2 if (match !== 1'b1) $display("FAIL at t=%0t: data=%c match=%b, expected 1", $time, data, match);
+                                // t = 26 A = A so match should be 1
+    $display ("test done");                         
+    #24 $finish;
 
 
 end
-endmodule   
+endmodule  
+
