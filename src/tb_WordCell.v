@@ -1,0 +1,46 @@
+//this is tb_WordCell.v
+
+`timescale 1ns / 1ps
+`default_nettype none
+module tb_WordCell;
+reg clk, rst,  load;  // driven by the test bench
+ wire[7:0] hit;
+reg [7:0] data;
+reg[2:0] addr;
+
+    WordCell dut (.clk(clk), .rst(rst), .data(data), .load(load), .addr(addr), .hit(hit));
+
+     always #5 clk = ~clk;   // flip every 5 ns → 10 ns period, rising edges at 5, 15, 25...
+
+task 
+    load_char(input [2:0] a, input [7:0] c);   // name, then its inputs (like ports)
+    begin
+        addr = a;  // 1. put the address a on addr, and the character c on data, and raise load
+        data = c;  // 2. wait 10 ns (one full clock, so exactly one rising edge happens)
+        load = 1;  // 3. lower load
+    #10 load = 0;
+    end
+    endtask
+initial
+ begin
+    $dumpfile("WordCell.vcd");
+    $dumpvars(0, tb_WordCell);
+    addr = 0;
+    data = 8'h00;
+    clk = 0; rst = 1; load = 0; 
+    
+    #12 rst = 0;
+        load_char(3'd0, "C");   // latch 17-0 ← 'C'
+        load_char(3'd1, "A")  ;
+        load_char(3'd2, "T")  ; 
+        data = "S"; #10;   // sendd first letter of scat down the data bus
+        data = "C"; #10;
+        data = "A"; #10;
+        data = "T";  #10;   //sending the last char down the bus
+
+    $display ("test done");                         
+    #24 $finish;
+
+
+end
+endmodule  
