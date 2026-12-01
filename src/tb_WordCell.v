@@ -5,10 +5,11 @@
 module tb_WordCell;
 reg clk, rst,  load;  // driven by the test bench
  wire[7:0] hit;
+ wire word;
 reg [7:0] data;
 reg[2:0] addr;
 
-    WordCell dut (.clk(clk), .rst(rst), .data(data), .load(load), .addr(addr), .hit(hit));
+    WordCell dut (.clk(clk), .rst(rst), .data(data), .load(load), .addr(addr), .hit(hit), .word(word));
 
      always #5 clk = ~clk;   // flip every 5 ns → 10 ns period, rising edges at 5, 15, 25...
 
@@ -36,8 +37,8 @@ initial
         data = "S"; #10;   // sendd first letter of scat down the data bus
         data = "C"; #10;
         data = "A"; #10;
-        data = "T";  #10;   //sending the last char down the bus
-
+        data = "T";    #10;  //sending the last char down the bus
+       data = " "; #55;
     $display ("test done");                         
     #24 $finish;
 

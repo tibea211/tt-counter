@@ -7,10 +7,12 @@ module WordCell (
     input wire [7:0] data,
     input wire load,
     input wire [2:0] addr,   // which latch to load 0-7 address
-    output wire [7:0] hit     // one match signal per latch: hit[0] from 17-0
-    
+    output wire [7:0] hit ,    // one match signal per latch: hit[0] from 17-0
+    output wire word
     );  // end of port list
 
+    wire [7:0] dly;  //delayed hits
+   
     genvar i;       // declaration first 
     generate
         for (i = 0; i < 8; i = i + 1)
@@ -22,13 +24,15 @@ module WordCell (
             .load (load && (addr == i)),     // decoder 16: only loads when the address is i
             .match(hit[i])                      // this cell's answer → bit i of hit
 );
+        reg [7-i:0] d23 ;   //register 23-i (8-i) flip-flops
+        always @(posedge clk)
+            if (rst) d23 <= 0;
+            else d23 <= (d23 << 1) | hit[i];  //shift one stage, hit[i] enters at bit 0
+        assign dly[i] = d23[7-i];               //end of the line -> gate 23-8
+
+
         end
     endgenerate
-
-
-
-
-
-
+    assign word = &dly;   //gate 23-8: all 8 delayed hits at once
     endmodule
 
