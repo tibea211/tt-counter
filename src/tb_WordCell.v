@@ -7,14 +7,14 @@ reg clk, rst,  load;  // driven by the test bench
  wire[7:0] hit;
  wire word;
 reg [7:0] data;
-reg[2:0] addr;
+reg[3:0] addr;
 
     WordCell dut (.clk(clk), .rst(rst), .data(data), .load(load), .addr(addr), .hit(hit), .word(word));
 
      always #5 clk = ~clk;   // flip every 5 ns → 10 ns period, rising edges at 5, 15, 25...
 
 task 
-    load_char(input [2:0] a, input [7:0] c);   // name, then its inputs (like ports)
+    load_char(input [3:0] a, input [7:0] c);   // name, then its inputs (like ports)
     begin
         addr = a;  // 1. put the address a on addr, and the character c on data, and raise load
         data = c;  // 2. wait 10 ns (one full clock, so exactly one rising edge happens)
@@ -31,14 +31,19 @@ initial
     clk = 0; rst = 1; load = 0; 
     
     #12 rst = 0;
-        load_char(3'd0, "C");   // latch 17-0 ← 'C'
-        load_char(3'd1, "A")  ;
-        load_char(3'd2, "T")  ; 
+        load_char(4'd0, "C");   // latch 17-0 ← 'C'
+        load_char(4'd1, "A")  ;
+        load_char(4'd2, "T")  ; 
+        load_char(4'd8, 8'b0000_0111); // mask latch 20: care about positions 0,1,2
         data = "S"; #10;   // sendd first letter of scat down the data bus
         data = "C"; #10;
         data = "A"; #10;
         data = "T";    #10;  //sending the last char down the bus
-       data = " "; #55;
+        
+       data = " "; #48;  // now at 137 ns, in the middle of the word pulse
+       if (word !== 1'b1) $display("FAIL at t=%0t: word=%b, expected 1", $time, word);
+       #7;                       // makes up the rest of the 55
+
     $display ("test done");                         
     #24 $finish;
 

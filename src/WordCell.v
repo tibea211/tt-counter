@@ -6,7 +6,7 @@ module WordCell (
     input  wire rst,
     input wire [7:0] data,
     input wire load,
-    input wire [2:0] addr,   // which latch to load 0-7 address
+    input wire [3:0] addr,   // which latch to load 0-7 character latches, 8 = mask latch
     output wire [7:0] hit ,    // one match signal per latch: hit[0] from 17-0
     output wire word
     );  // end of port list
@@ -33,6 +33,10 @@ module WordCell (
 
         end
     endgenerate
-    assign word = &dly;   //gate 23-8: all 8 delayed hits at once
+        reg [7:0] mask;
+        always @(posedge clk)
+            if (rst) mask <= 8'h00;
+            else if (load && addr == 4'd8) mask <=data; //decoder output CE8
+    assign word = &(dly | ~mask);   //gates 22 + 23-8: all 8 delayed hits at once
     endmodule
 
