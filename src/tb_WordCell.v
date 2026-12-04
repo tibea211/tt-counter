@@ -8,11 +8,12 @@ reg clk, rst,  load;  // driven by the test bench
  wire word;
 reg [7:0] data;
 reg[3:0] addr;
+integer words;
 
     WordCell dut (.clk(clk), .rst(rst), .data(data), .load(load), .addr(addr), .hit(hit), .word(word));
 
-     always #5 clk = ~clk;   // flip every 5 ns → 10 ns period, rising edges at 5, 15, 25...
-
+    always #5 clk = ~clk;   // flip every 5 ns → 10 ns period, rising edges at 5, 15, 25...
+    always @(posedge word) words = words +1;
 task 
     load_char(input [3:0] a, input [7:0] c);   // name, then its inputs (like ports)
     begin
@@ -43,7 +44,27 @@ initial
        data = " "; #48;  // now at 137 ns, in the middle of the word pulse
        if (word !== 1'b1) $display("FAIL at t=%0t: word=%b, expected 1", $time, word);
        #7;                       // makes up the rest of the 55
-
+               // ---- test 2: ISSI in MISSISSIPPI (overlapping matches) ----
+        load_char(4'd0, "I");
+        load_char(4'd1, "S");
+        load_char(4'd2, "S");
+        load_char(4'd3, "I");
+        load_char(4'd8, 8'b0000_1111);   // care about positions 0-3
+        words = 0;
+        data = "M"; #10;  // you type the rest: S S I S S I P P I
+        data = "I"; #10;
+        data = "S"; #10;
+        data = "S"; #10;
+        data = "I"; #10;
+        data = "S"; #10;
+        data = "S"; #10;
+        data = "I"; #10;
+        data = "P"; #10;
+        data = "P"; #10;
+        data = "I"; #10;  
+        data = " "; #100;                // idle while the delay lines empty
+        if (words !== 2) $display("FAIL: saw %0d ISSI matches, expected 2", words);
+        
     $display ("test done");                         
     #24 $finish;
 
