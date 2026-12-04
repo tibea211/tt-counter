@@ -9,8 +9,9 @@ reg clk, rst,  load;  // driven by the test bench
 reg [7:0] data;
 reg[3:0] addr;
 integer words;
+reg nocase;
 
-    WordCell dut (.clk(clk), .rst(rst), .data(data), .load(load), .addr(addr), .hit(hit), .word(word));
+    WordCell dut (.clk(clk), .rst(rst), .data(data), .load(load), .addr(addr), .hit(hit), .word(word), .nocase(nocase));
 
     always #5 clk = ~clk;   // flip every 5 ns → 10 ns period, rising edges at 5, 15, 25...
     always @(posedge word) words = words +1;
@@ -29,7 +30,7 @@ initial
     $dumpvars(0, tb_WordCell);
     addr = 0;
     data = 8'h00;
-    clk = 0; rst = 1; load = 0; 
+    clk = 0; rst = 1; load = 0; nocase = 0;
     
     #12 rst = 0;
         load_char(4'd0, "C");   // latch 17-0 ← 'C'
@@ -64,7 +65,22 @@ initial
         data = "I"; #10;  
         data = " "; #100;                // idle while the delay lines empty
         if (words !== 2) $display("FAIL: saw %0d ISSI matches, expected 2", words);
-        
+                // ---- test 3: ignore case: "Mississippi" vs uppercase ISSI ----
+        nocase = 1;
+        words = 0;
+        data = "M"; #10;
+        data = "i"; #10;
+        data = "s"; #10;
+        data = "s"; #10;
+        data = "i"; #10;
+        data = "s"; #10;
+        data = "s"; #10;
+        data = "I"; #10;
+        data = "P"; #10;
+        data = "p"; #10;
+        data = "I"; #10;  
+        data = " "; #100;  
+        if (words !== 2) $display("FAIL: nocase saw %0d matches, expected 2", words);
     $display ("test done");                         
     #24 $finish;
 
