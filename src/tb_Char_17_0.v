@@ -1,3 +1,4 @@
+// this is tb_Char_17_0.v
 `timescale 1ns / 1ps
 `default_nettype none
 module tb_Char_17_0;
@@ -6,7 +7,7 @@ wire match;
 reg [7:0] data;
 
 
-    Char_17_0 dut (.clk(clk), .rst(rst), .data(data), .match(match), .load(load));
+    Char_17_0 dut (.clk(clk), .rst(rst), .data(data), .match(match), .load(load), .nocase(1'b0));
 
      always #5 clk = ~clk;   // flip every 5 ns → 10 ns period, rising edges at 5, 15, 25...
 

@@ -7,6 +7,7 @@ module WordCell (
     input wire [7:0] data,
     input wire load,
     input wire [3:0] addr,   // which latch to load 0-7 character latches, 8 = mask latch
+    input wire nocase,        // 1 = ignore case on all 8 latches
     output wire [7:0] hit ,    // one match signal per latch: hit[0] from 17-0
     output wire word
     );  // end of port list
@@ -22,6 +23,7 @@ module WordCell (
             .rst  (rst),
             .data (data),                       // every cell watches the same bus 111a
             .load (load && (addr == i)),     // decoder 16: only loads when the address is i
+            .nocase(nocase),
             .match(hit[i])                      // this cell's answer → bit i of hit
 );
         reg [7-i:0] d23 ;   //register 23-i (8-i) flip-flops
