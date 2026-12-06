@@ -7,6 +7,8 @@ FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
 PROJECT_SOURCES = project.v
+PROJECT_SOURCES += Char_17_0.v
+PROJECT_SOURCES += WordCell.v
 
 ifneq ($(GATES),yes)
 
