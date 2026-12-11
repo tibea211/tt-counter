@@ -28,9 +28,7 @@ wire is_term = ((data == ".") || (data == "!") || (data == "?" ));
       if (rst)          in_sent <= 0;
       else if (is_word) in_sent <= 1;   // a word started → a sentence is open
       else if (eos) in_sent <= 0;
-       
-
-      assign eos = in_sent && is_term;
+    assign eos = in_sent && is_term;
 
 endmodule
                     
