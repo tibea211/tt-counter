@@ -53,4 +53,4 @@ async def test_project(dut):
     n = await stream(dut, "SCAT")
     assert n == 1, f"CAT in SCAT: saw {n}, expected 1"
     n = await stream(dut, "COT CAT CATCAT")
-    assert n == ..., f"saw {n}, expected ..."
+    assert n == 3, f"saw {n}, expected 3"
