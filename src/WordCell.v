@@ -12,7 +12,7 @@ module WordCell (
     output wire word
     );  // end of port list
 
-    wire [7:0] dly;  //delayed hits
+    
    
     genvar i;       // declaration first 
     generate
@@ -26,19 +26,21 @@ module WordCell (
             .nocase(nocase),
             .match(hit[i])                      // this cell's answer → bit i of hit
 );
-        reg [7-i:0] d23 ;   //register 23-i (8-i) flip-flops
-        always @(posedge clk)
-            if (rst) d23 <= 0;
-            else d23 <= (d23 << 1) | hit[i];  //shift one stage, hit[i] enters at bit 0
-        assign dly[i] = d23[7-i];               //end of the line -> gate 23-8
+        
 
 
         end
     endgenerate
         reg [7:0] mask;
+        
+
         always @(posedge clk)
             if (rst) mask <= 8'h00;
-            else if (load && addr == 4'd8) mask <=data; //decoder output CE8
-    assign word = &(dly | ~mask);   //gates 22 + 23-8: all 8 delayed hits at once
+            else if (load && addr == 4'd8) mask <= data;  //decoder output CE8
+            reg [7:0] s;   //s[i] = 1; characters up to position i have matched
+        always @(posedge clk)
+            if (rst) s <= 0;
+            else s <= {s[6:0], 1'b1} & (hit | ~mask);
+    assign word = s[7];
     endmodule
 

@@ -33,24 +33,25 @@ initial
     clk = 0; rst = 1; load = 0; nocase = 0;
     
     #12 rst = 0;
-        load_char(4'd0, "C");   // latch 17-0 ← 'C'
-        load_char(4'd1, "A")  ;
-        load_char(4'd2, "T")  ; 
-        load_char(4'd8, 8'b0000_0111); // mask latch 20: care about positions 0,1,2
+        load_char(4'd5, "C");   // latch 17-0 ← 'C'
+        load_char(4'd6, "A")  ;
+        load_char(4'd7, "T")  ; 
+        load_char(4'd8, 8'b1110_0000); // mask latch 20: care about positions 5,6,7
+        words = 0;
         data = "S"; #10;   // sendd first letter of scat down the data bus
         data = "C"; #10;
         data = "A"; #10;
         data = "T";    #10;  //sending the last char down the bus
         
-       data = " "; #48;  // now at 137 ns, in the middle of the word pulse
-       if (word !== 1'b1) $display("FAIL at t=%0t: word=%b, expected 1", $time, word);
-       #7;                       // makes up the rest of the 55
+        data = " "; #30;  // now at 137 ns, in the middle of the word pulse
+        if (words !== 1) $display("FAIL: saw %0d CAT matches, expected 1", words);
+        
                // ---- test 2: ISSI in MISSISSIPPI (overlapping matches) ----
-        load_char(4'd0, "I");
-        load_char(4'd1, "S");
-        load_char(4'd2, "S");
-        load_char(4'd3, "I");
-        load_char(4'd8, 8'b0000_1111);   // care about positions 0-3
+        load_char(4'd4, "I");
+        load_char(4'd5, "S");
+        load_char(4'd6, "S");
+        load_char(4'd7, "I");
+        load_char(4'd8, 8'b1111_0000);   // care about positions 4-7
         words = 0;
         data = "M"; #10;  // you type the rest: S S I S S I P P I
         data = "I"; #10;
