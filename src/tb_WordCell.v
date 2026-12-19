@@ -10,8 +10,10 @@ reg [7:0] data;
 reg[3:0] addr;
 integer words;
 reg nocase;
+wire[7:0] rdata;
 
-    WordCell dut (.clk(clk), .rst(rst), .data(data), .load(load), .addr(addr), .hit(hit), .word(word), .nocase(nocase));
+    WordCell dut (.clk(clk), .rst(rst), .data(data), .load(load), .addr(addr), 
+    .rdata(rdata), .hit(hit), .word(word), .nocase(nocase));
 
     always #5 clk = ~clk;   // flip every 5 ns → 10 ns period, rising edges at 5, 15, 25...
     always @(posedge word) words = words +1;
@@ -45,7 +47,12 @@ initial
         
         data = " "; #30;  // now at 137 ns, in the middle of the word pulse
         if (words !== 1) $display("FAIL: saw %0d CAT matches, expected 1", words);
-        
+                // readback: is what we wrote really in there?
+        load = 0;
+        addr = 5; #1 if (rdata !== "C") $display("FAIL: addr 5 read %c, expected C", rdata);
+        addr = 6; #1 if (rdata !== "A") $display("FAIL: addr 6 read %c, expected A", rdata);
+        addr = 7; #1 if (rdata !== "T") $display("FAIL: addr 7 read %c, expected T", rdata);
+        addr = 8; #1 if (rdata !==  8'b1110_0000) $display("FAIL: mask read %b", rdata);
                // ---- test 2: ISSI in MISSISSIPPI (overlapping matches) ----
         load_char(4'd4, "I");
         load_char(4'd5, "S");

@@ -10,7 +10,8 @@ module Char_17_0 (
     input wire [7:0] data,
     input wire load,
     input wire nocase,
-    output wire match
+    output wire match,
+    output wire  [7:0] q
     );
     reg  [7:0] query;   // latch 17-0: the stored character
     wire [7:0] same;
@@ -26,4 +27,5 @@ end
 assign same = ~(query ^ data);
 // all eight bits are ewqual means inverted 19-0
 assign match = &(same | (nocase ? 8'h20 : 8'h00));   // nocase forces bit 5 to "same"
+assign q = query;
 endmodule
