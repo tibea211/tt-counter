@@ -23,6 +23,13 @@ async def stream(dut, text):
             words += 1
     return words
 
+async def read(dut, addr):
+    dut.uio_in.value = (1 << 7) | (addr << 1)   # DEBUG=1 on bit 7, ADDR on bits 4..1, LOAD=0
+    await ClockCycles(dut.clk, 1)               # give it a moment to settle
+    value = int(dut.uo_out.value)               # the 8 output pins now show that register
+    dut.uio_in.value = 0                        # DEBUG back off
+    return value
+
 
 @cocotb.test()
 async def test_project(dut):
@@ -54,3 +61,9 @@ async def test_project(dut):
     assert n == 1, f"CAT in SCAT: saw {n}, expected 1"
     n = await stream(dut, "COT CAT CATCAT")
     assert n == 3, f"saw {n}, expected 3"
+
+    # Readback through the real pins (DEBUG mode)
+    assert await read(dut, 5) == ord("C"), "addr 5 should read back C"
+    assert await read(dut, 6) == ord("A"),      "addr 6 should read back A"
+    assert await read(dut, 7) == ord("T"), "addr 7 should read back T"
+    assert await read(dut, 8) ==  0b1110_0000   # "mask should read back 1110_0000"
