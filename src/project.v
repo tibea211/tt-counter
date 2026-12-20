@@ -22,7 +22,6 @@ WordCell wc (
     .data (ui_in),
     .load (uio_in[0]),
     .addr (uio_in[4:1]),
-    .nocase (uio_in[5]),
     .hit  (),
     .word (word)
 
@@ -34,6 +33,6 @@ WordCell wc (
   assign uio_oe  = 0;
 
   
-  wire _unused = &{ena, uio_in[7:6], 1'b0};
+  wire _unused = &{ena, uio_in[7:5], 1'b0};
 
 endmodule

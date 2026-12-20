@@ -49,7 +49,7 @@ pinout:
   uio[2]: "ADDR1"
   uio[3]: "ADDR2"
   uio[4]: "ADDR3"
-  uio[5]: "NOCASE"
+  uio[5]: ""
   uio[6]: ""
   uio[7]: ""
 
