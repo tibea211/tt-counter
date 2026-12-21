@@ -20,6 +20,7 @@ project:
     - "project.v"
     - "WordCell.v"
     - "Char_17_0.v"
+    - "WordBreak.v"
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
@@ -38,8 +39,8 @@ pinout:
   uo[1]: ""
   uo[2]: ""
   uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
+  uo[4]: "EOW"
+  uo[5]: "EOS"
   uo[6]: ""
   uo[7]: ""
 

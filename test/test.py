@@ -14,12 +14,12 @@ async def load(dut, addr, value):
     dut.uio_in.value = 0                     # LOAD back to 0
 
 
-async def stream(dut, text):
+async def stream(dut, text, pin=0):
     words = 0
     for ch in text + "   ":                  # the text, plus 3 trailing spaces
         dut.ui_in.value = ord(ch)            # ord("C") = 67, the ASCII code
         await ClockCycles(dut.clk, 1)        # one character per clock
-        if int(dut.uo_out.value) & 1:        # WORD is pin uo_out[0]
+        if int(dut.uo_out.value) & (1 << pin):  # pin 0 = WORD, 4 = EOW, 5 = EOS    # 
             words += 1
     return words
 
@@ -67,3 +67,9 @@ async def test_project(dut):
     assert await read(dut, 6) == ord("A"),      "addr 6 should read back A"
     assert await read(dut, 7) == ord("T"), "addr 7 should read back T"
     assert await read(dut, 8) ==  0b1110_0000   # "mask should read back 1110_0000"
+
+    # WordBreak through the real pins
+    n = await stream(dut, "Hi, HOW R U?", pin=4)
+    assert n == 4, f"EOW: saw {n}"
+    n = await stream(dut, "Hi, HOW R U?", pin=5)
+    assert n == 1, f"EOS: saw {n}"

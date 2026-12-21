@@ -9,6 +9,7 @@ SRC_DIR = $(PWD)/../src
 PROJECT_SOURCES = project.v
 PROJECT_SOURCES += Char_17_0.v
 PROJECT_SOURCES += WordCell.v
+PROJECT_SOURCES += WordBreak.v
 
 ifneq ($(GATES),yes)
 

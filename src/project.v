@@ -15,7 +15,7 @@ module tt_um_tibea211_wordmatch (
     input  wire       clk,      // clock
     input  wire       rst_n     // reset_n - low to reset
 );
-wire word;
+wire word, eow, eos;
 wire [7:0] rdata;
 WordCell wc (
     .clk  (clk),
@@ -26,11 +26,19 @@ WordCell wc (
     .hit  (),
     .word (word),
     .rdata (rdata)
-
+);
+WordBreak wb (
+    .clk (clk),
+    .rst (!rst_n),
+    .data (ui_in),
+    .eow (eow),
+    .eos (eos)
 );
 
+
+
   // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = uio_in[7] ? rdata : {7'b0, word};   // DEBUG=1: show register; DEBUG=0: normal
+  assign uo_out  = uio_in[7] ? rdata : {2'b0, eos, eow, 3'b0, word};
   assign uio_out = 0;
   assign uio_oe  = 0;
 
