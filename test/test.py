@@ -7,9 +7,9 @@ from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles
 
 
-async def load(dut, addr, value):
+async def load(dut, addr, value, sel = 0):
     dut.ui_in.value = value                  # character (or mask) on the data pins
-    dut.uio_in.value = (addr << 1) | 1       # LOAD=1 on bit 0, ADDR on bits 4..1
+    dut.uio_in.value = (sel << 5) | (addr << 1) | 1   # SEL on bits 6..5, ADDR on 4..1, LOAD on 0
     await ClockCycles(dut.clk, 1)            # one clock: the latch grabs it
     dut.uio_in.value = 0                     # LOAD back to 0
 
@@ -73,3 +73,13 @@ async def test_project(dut):
     assert n == 4, f"EOW: saw {n}"
     n = await stream(dut, "Hi, HOW R U?", pin=5)
     assert n == 1, f"EOS: saw {n}"
+    # Second WordCell: DOG in cell 1 (SEL=1); cell 0 still holds CAT
+    await load(dut, 5, ord("D"), sel=1)
+    await load(dut, 6, ord("O"), sel=1)
+    await load(dut, 7, ord("G"), sel=1)
+    await load(dut, 8, 0b1110_0000, sel=1)
+
+    n = await stream(dut, "CAT DOG CAT", pin=0)
+    assert n == 2, f"WORD0 (CAT): saw {n}"
+    n = await stream(dut, "CAT DOG CAT", pin=1)
+    assert n == 1, f"WORD1 (DOG): saw {n}"

@@ -15,18 +15,34 @@ module tt_um_tibea211_wordmatch (
     input  wire       clk,      // clock
     input  wire       rst_n     // reset_n - low to reset
 );
-wire word, eow, eos;
-wire [7:0] rdata;
-WordCell wc (
+
+wire [1:0] sel = uio_in[6:5];        // which WordCell LOAD and DEBUG talk to
+wire word0, word1, eow, eos;
+wire [7:0] rdata0, rdata1, rdata;
+
+
+WordCell wc0 (
     .clk  (clk),
     .rst  (!rst_n),
     .data (ui_in),
-    .load (uio_in[0]),
+    .load (uio_in[0] && (sel == 2'd0)),   // LOAD only reaches cell 0 when SEL = 0
     .addr (uio_in[4:1]),
     .hit  (),
-    .word (word),
-    .rdata (rdata)
+    .word (word0),                        // pin name: word,  wire: word0
+    .rdata (rdata0)                       // pin name: rdata, wire: rdata0
 );
+
+WordCell wc1 (
+    .clk  (clk),
+    .rst  (!rst_n),
+    .data (ui_in),
+    .load (uio_in[0] && (sel == 2'd1)),   // LOAD only reaches cell 1 when SEL = 1
+    .addr (uio_in[4:1]),
+    .hit  (),
+    .word (word1),                        // pin name: word,  wire: word1
+    .rdata (rdata1)                       // pin name: rdata, wire: rdata1
+);
+assign rdata = (sel == 2'd0) ? rdata0 : rdata1;
 WordBreak wb (
     .clk (clk),
     .rst (!rst_n),
@@ -38,11 +54,11 @@ WordBreak wb (
 
 
   // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = uio_in[7] ? rdata : {2'b0, eos, eow, 3'b0, word};
+  assign uo_out  = uio_in[7] ? rdata : {2'b0, eos, eow, 2'b0, word1, word0} ;
   assign uio_out = 0;
   assign uio_oe  = 0;
 
   
-  wire _unused = &{ena, uio_in[6:5], 1'b0};
+  wire _unused = &{ena, 1'b0};
 
 endmodule
